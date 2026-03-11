@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextGen Digital ATM</title>
+    <script src="https://rawgit.com/schmich/instascan-builds/master/instascan.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #333;
+        }
+        .atm-container {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 400px;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .atm-header {
+            background: #2c3e50;
+            color: #fff;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .atm-screen {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #f8f9fa;
+        }
+        .screen-content {
+            width: 100%;
+            text-align: center;
+        }
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .menu-btn {
+            background: #3498db;
+            color: #fff;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .menu-btn:hover {
+            background: #2980b9;
+        }
+        .input-field {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .key {
+            background: #ecf0f1;
+            border: 1px solid #bdc3c7;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2em;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .key:hover {
+            background: #d5dbdb;
+        }
+        .features {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        .feature {
+            text-align: center;
+            cursor: pointer;
+        }
+        .feature img {
+            width: 40px;
+            height: 40px;
+        }
+        .hidden {
+            display: none;
+        }
+        .balance-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            background: #000;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 0.8em;
+        }
+        video {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            border-radius: 10px;
+        }
+        .voice-status {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="atm-container">
+        <div class="atm-header">
+            NextGen Digital ATM
+        </div>
+        <div class="atm-screen">
+            <div id="welcome" class="screen-content">
+                <h2>Welcome to NextGen ATM</h2>
+                <p>Please select an option:</p>
+                <div class="menu">
+                    <button class="menu-btn" onclick="showWithdraw()">Withdraw</button>
+                    <button class="menu-btn" onclick="showDeposit()">Deposit</button>
+                    <button class="menu-btn" onclick="showBalance()">Check Balance</button>
+                    <button class="menu-btn" onclick="showTransfer()">Transfer</button>
+                </div>
+                <div class="features">
+                    <div class="feature" onclick="voiceCommand()">
+                        <img src="https://via.placeholder.com/40x40?text=🎤" alt="Voice">
+                        <p>Voice</p>
+                    </div>
+                    <div class="feature" onclick="biometricAuth()">
+                        <img src="https://via.placeholder.com/40x40?text=👁️" alt="Biometric">
+                        <p>Biometric</p>
+                    </div>
+                    <div class="feature" onclick="qrPayment()">
+                        <img src="https://via.placeholder.com/40x40?text=📱" alt="QR">
+                        <p>QR Pay</p>
+                    </div>
+                </div>
+            </div>
+            <div id="withdraw" class="screen-content hidden">
+                <h2>Withdraw Cash</h2>
+                <input type="number" id="withdrawAmount" class="input-field" placeholder="Enter amount">
+                <div class="keypad">
+                    <div class="key" onclick="addDigit('1')">1</div>
+                    <div class="key" onclick="addDigit('2')">2</div>
+                    <div class="key" onclick="addDigit('3')">3</div>
+                    <div class="key" onclick="addDigit('4')">4</div>
+                    <div class="key" onclick="addDigit('5')">5</div>
+                    <div class="key" onclick="addDigit('6')">6</div>
+                    <div class="key" onclick="addDigit('7')">7</div>
+                    <div class="key" onclick="addDigit('8')">8</div>
+                    <div class="key" onclick="addDigit('9')">9</div>
+                    <div class="key" onclick="clearInput()">C</div>
+                    <div class="key" onclick="addDigit('0')">0</div>
+                    <div class="key" onclick="confirmWithdraw()">OK</div>
+                </div>
+                <button class="menu-btn" onclick="backToMenu()">Back</button>
+            </div>
+            <div id="deposit" class="screen-content hidden">
+                <h2>Deposit Cash</h2>
+                <p>Insert cash or use QR for digital deposit.</p>
+                <button class="menu-btn" onclick="simulateDeposit()">Simulate Deposit</button>
+                <button class="menu-btn" onclick="backToMenu()">Back</button>
+            </div>
+            <div id="balance" class="screen-content hidden">
+                <h2>Account Balance</h2>
+                <div class="balance-display">$5,432.10</div>
+                <button class="menu-btn" onclick="backToMenu()">Back</button>
+            </div>
+            <div id="transfer" class="screen-content hidden">
+                <h2>Transfer Funds</h2>
+                <input type="text" class="input-field" placeholder="Recipient Account">
+                <input type="number" class="input-field" placeholder="Amount">
+                <button class="menu-btn" onclick="simulateTransfer()">Transfer</button>
+                <button class="menu-btn" onclick="backToMenu()">Back</button>
+            </div>
+            <div id="qr" class="screen-content hidden">
+                <h2>QR Payment</h2>
+                <video id="qr-video" autoplay></video>
+                <p id="qr-result"></p>
+                <button class="menu-btn" onclick="backToMenu()">Back</button>
+            </div>
+            <div id="voice" class="screen-content hidden">
+                <h2>Voice Commands</h2>
+                <p>Say commands like "withdraw 100" or "check balance"</p>
+                <button class="menu-btn" onclick="startVoice()">Start Listening</button>
+                <div class="voice-status" id="voice-status">Click to start voice recognition</div>
+                <audio id="voice-beep" src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=" preload="auto"></audio>
+                <button class="menu-btn" onclick="backToMenu()">Back</button>
+            </div>
+            <div id="biometric" class="screen-content hidden">
+                <h2>Biometric Authentication</h2>
+                <video id="bio-video" autoplay></video>
+                <button class="menu-btn" onclick="scanBiometric()">Scan</button>
+                <p id="bio-result"></p>
+                <audio id="bio-beep" src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=" preload="auto"></audio>
+                <button class="menu-btn" onclick="backToMenu()">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '';
+
+        function showWithdraw() {
+            hideAll();
+            document.getElementById('withdraw').classList.remove('hidden');
+        }
+
+        function showDeposit() {
+            hideAll();
+            document.getElementById('deposit').classList.remove('hidden');
+        }
+
+        function showBalance() {
+            hideAll();
+            document.getElementById('balance').classList.remove('hidden');
+        }
+
+        function showTransfer() {
+            hideAll();
+            document.getElementById('transfer').classList.remove('hidden');
+        }
+
+        function qrPayment() {
+            hideAll();
+            document.getElementById('qr').classList.remove('hidden');
+            startQRScanner();
+        }
+
+        function voiceCommand() {
+            hideAll();
+            document.getElementById('voice').classList.remove('hidden');
+        }
+
+        function biometricAuth() {
+            hideAll();
+            document.getElementById('biometric').classList.remove('hidden');
+            startBiometricCamera();
+        }
+
+        function startQRScanner() {
+            const video = document.getElementById('qr-video');
+            const result = document.getElementById('qr-result');
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                .then(stream => {
+                    video.srcObject = stream;
+                    const scanner = new Instascan.Scanner({ video: video });
+                    scanner.addListener('scan', content => {
+                        result.textContent = 'Scanned: ' + content;
+                        alert('QR Code scanned: ' + content);
+                        stream.getTracks().forEach(track => track.stop());
+                        backToMenu();
+                    });
+                    Instascan.Camera.getCameras().then(cameras => {
+                        if (cameras.length > 0) {
+                            scanner.start(cameras[0]);
+                        } else {
+                            alert('No cameras found.');
+                        }
+                    });
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Camera access denied.');
+                });
+        }
+
+        function startVoice() {
+            const status = document.getElementById('voice-status');
+            const beep = document.getElementById('voice-beep');
+            status.textContent = 'Listening...';
+            beep.play().catch(()=>{});
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'en-US';
+            recognition.onresult = event => {
+                const command = event.results[0][0].transcript.toLowerCase();
+                status.textContent = 'Heard: ' + command;
+                processVoiceCommand(command);
+            };
+            recognition.onerror = () => {
+                status.textContent = 'Error in recognition.';
+            };
+            recognition.onend = () => {
+                status.textContent = 'Voice recognition ended.';
+                beep.play().catch(()=>{});
+            };
+            recognition.start();
+        }
+
+        function processVoiceCommand(command) {
+            if (command.includes('withdraw')) {
+                const amount = command.match(/\d+/);
+                if (amount) {
+                    alert(`Voice command: Withdrawing $${amount[0]}`);
+                    backToMenu();
+                }
+            } else if (command.includes('balance')) {
+                alert('Voice command: Checking balance - $5432.10');
+                backToMenu();
+            } else {
+                alert('Command not recognized.');
+            }
+        }
+
+        function startBiometricCamera() {
+            const video = document.getElementById('bio-video');
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    video.srcObject = stream;
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Camera access denied.');
+                });
+        }
+
+        function scanBiometric() {
+            const result = document.getElementById('bio-result');
+            const beep = document.getElementById('bio-beep');
+            result.textContent = 'Scanning...';
+            beep.play().catch(()=>{});
+            setTimeout(() => {
+                result.textContent = 'Biometric verified!';
+                alert('Biometric authentication successful.');
+                beep.play().catch(()=>{});
+                backToMenu();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

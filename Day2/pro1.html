@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Operators</title>
+</head>
+<body>
+    <script>
+        // Arithmetic operator
+        var a=10;
+        var b=20;
+        console.log("Addition of two numbers:" + (a+b));
+        console.log("Subtraction of two numbers:" +(a-b));
+        console.log("MUltiplication of two numbers:" +(a*b));
+        console.log("Division of two numbers:" +(a/b));
+
+        // Check if a number is a positive 
+        // function isPositive(num){
+        //     return num > 0;
+        // }
+        // console.log("isPositive(6)")
+        // or
+        let f=6;
+        if(f>0){
+            console.log("f is a positive")
+        }
+        else{
+            console.log("f is a negative")
+        }
+
+        // Login form
+        let user="admin";
+        let password="tik1223"
+        if (user=="admin" && password=="tik1223"){
+            console.log("login successful!")
+        }
+        else if(user!="admin"){
+            console.log("Invalid!")
+        }
+        else{
+            console.log("failed!")
+        }
+
+        // 
+        var age=22;
+        var price=150;
+        var is_student=true;
+        var is_student=prompt("is a student");
+
+        if (age<=12){
+            price=50;
+        }
+        else if (is_student){
+            price=100;
+        }
+        else{
+            price=150;
+        }
+        console.log("The price is:" + price)
+        document.write("++++++++++++++++++<br>")
+        document.write("The price is:" + price)
+
+    </script>
+</body>
+</html>
